@@ -103,6 +103,44 @@ Describe 'PSMCPClient.AdapterGenerator' {
         $generatedSource | Should -Not -Match [regex]::Escape($repoRoot)
     }
 
+    It 'uses the specification-defined offset argument in generated tests' {
+        $projectPath = Join-Path $TestDrive 'custom-offset'
+        $fixturePath = Join-Path $projectPath 'fixtures'
+        New-Item -ItemType Directory -Path $fixturePath -Force | Out-Null
+        Copy-Item `
+            -Path (
+                Join-Path `
+                    $repoRoot `
+                    'examples/SyntheticTeamsAdapter/fixtures/*'
+            ) `
+            -Destination $fixturePath
+
+        $specification = Get-Content -LiteralPath $specificationPath -Raw |
+            ConvertFrom-Json -Depth 100
+        $specification.commands[0].response.pagination.offsetArgument = 'skip'
+        $customSpecificationPath = Join-Path $projectPath 'adapter.json'
+        $specification |
+            ConvertTo-Json -Depth 100 |
+            Set-Content `
+                -LiteralPath $customSpecificationPath `
+                -Encoding utf8NoBOM
+
+        $outputPath = Join-Path $projectPath 'out'
+        Build-McpAdapterModule `
+            -SpecificationPath $customSpecificationPath `
+            -OutputPath $outputPath
+
+        $generatedTest = Get-Content `
+            -LiteralPath (
+                Join-Path `
+                    $outputPath `
+                    'Tests/PSMCPClient.Examples.Teams.Tests.ps1'
+            ) `
+            -Raw
+        $generatedTest | Should -Match "\`$Arguments\['skip'\]"
+        $generatedTest | Should -Not -Match "\`$Arguments\['from'\]"
+    }
+
     It 'will not overwrite an unrelated directory' {
         $outputPath = Join-Path $TestDrive 'unrelated'
         New-Item -ItemType Directory -Path $outputPath | Out-Null

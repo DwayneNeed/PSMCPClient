@@ -32,6 +32,8 @@ function Get-McpAdapterGeneratedTestAssets {
         $testTool = $Specification.catalog.tools |
             Where-Object name -CEQ $testCommand.toolName |
             Select-Object -First 1
+        $offsetArgumentLiteral = ConvertTo-McpAdapterSingleQuotedLiteral (
+            $testCommand.response.pagination.offsetArgument)
         $pageEntries = [System.Collections.Generic.List[string]]::new()
         $pageIndex = 0
         foreach ($page in $test.pages) {
@@ -103,9 +105,9 @@ $($pageEntries -join "`n")
             param(`$Server, `$ToolName, `$Arguments, `$Raw)
 
             `$fixturePath = `$global:PSMcpAdapterTestPages[
-                [string] `$Arguments['from']]
+                [string] `$Arguments[$offsetArgumentLiteral]]
             if (`$null -eq `$fixturePath) {
-                throw "Unexpected page offset `$(`$Arguments['from'])."
+                throw "Unexpected page offset `$(`$Arguments[$offsetArgumentLiteral])."
             }
             [pscustomobject] @{
                 Content = @(
