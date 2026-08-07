@@ -29,7 +29,8 @@ Import-Module ./artifacts/PSMCPClient/PSMCPClient.psd1
 ```
 
 The test switch requires Pester 5. The staged
-`artifacts/PSMCPClient` directory is PowerShell Gallery-compatible.
+`artifacts/PSMCPClient` and `artifacts/PSMCPClient.AdapterGenerator`
+directories are PowerShell Gallery-compatible.
 
 ## Connect and invoke directly
 
@@ -173,6 +174,31 @@ Catalogs contain:
 
 Catalogs do not include commands, environment values, HTTP headers, access
 tokens, session IDs, or endpoints.
+
+## Generate reusable adapter modules
+
+`PSMCPClient.AdapterGenerator` compiles a reviewed, versioned JSON
+specification into a standalone PowerShell module that depends on PSMCPClient:
+
+```powershell
+Import-Module ./artifacts/PSMCPClient.AdapterGenerator
+
+Test-McpAdapterSpecification `
+    ./examples/SyntheticTeamsAdapter/adapter.json
+
+Build-McpAdapterModule `
+    -SpecificationPath ./examples/SyntheticTeamsAdapter/adapter.json `
+    -OutputPath ./artifacts/SyntheticTeamsAdapter
+```
+
+Specification version 1 supports direct argument mappings, JSON nested inside
+MCP text, restricted property/index/wildcard paths, bounded offset pagination,
+duplicate suppression, projected output objects, and catalog fingerprint
+locks. It cannot contain arbitrary PowerShell.
+
+Generated output includes a manifest, module, catalog lock, README, synthetic
+fixtures, and Pester tests. Repeated generation from the same specification and
+fixtures is byte-identical.
 
 ## Schema and security behavior
 
