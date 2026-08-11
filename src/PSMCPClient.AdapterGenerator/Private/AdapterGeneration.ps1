@@ -567,11 +567,24 @@ function Invoke-McpAdapterCommand {
         `$arguments[`$pagination.offsetArgument] = `$offset
         `$arguments[`$pagination.pageSizeArgument] = `$PageSize
 
+        `$invocationErrors = @()
         `$raw = Invoke-McpTool ``
             -Server `$Server ``
             -ToolName `$command.toolName ``
             -Arguments `$arguments ``
-            -Raw
+            -Raw ``
+            -ErrorAction Continue ``
+            -ErrorVariable +invocationErrors
+        if (`$invocationErrors.Count -gt 0) {
+            `$firstError = `$invocationErrors[0]
+            throw [System.InvalidOperationException]::new(
+                "MCP tool '`$(`$command.toolName)' failed: " +
+                `$firstError.Exception.Message,
+                `$firstError.Exception)
+        }
+        if (`$null -eq `$raw) {
+            throw "MCP tool '`$(`$command.toolName)' returned no invocation result."
+        }
         `$payload = ConvertFrom-McpAdapterPayload ``
             -Response `$raw ``
             -Steps `$command.response.unwrap

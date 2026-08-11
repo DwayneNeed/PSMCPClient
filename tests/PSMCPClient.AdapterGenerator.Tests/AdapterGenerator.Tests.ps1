@@ -192,4 +192,37 @@ Describe 'PSMCPClient.AdapterGenerator' {
 
         Remove-Module PSMCPClient.Examples.Teams -Force
     }
+
+    It 'stops on MCP invocation errors without reporting response-shape noise' {
+        $outputPath = Join-Path $TestDrive 'invocation-error'
+        Build-McpAdapterModule `
+            -SpecificationPath $specificationPath `
+            -OutputPath $outputPath
+        $manifestPath = Join-Path `
+            $outputPath `
+            'PSMCPClient.Examples.Teams.psd1'
+        Import-Module $manifestPath -Force
+
+        Mock Get-McpServer -ModuleName PSMCPClient.Examples.Teams {
+            [pscustomobject] @{
+                FingerprintAlgorithm = 'psmcpclient-v1'
+                Tools = @(
+                    [pscustomobject] @{
+                        Name = 'SearchTeamMessagesQueryParameters'
+                        ContractFingerprint = ('b' * 64) -join ''
+                        MetadataFingerprint = ('c' * 64) -join ''
+                    }
+                )
+            }
+        }
+        Mock Invoke-McpTool -ModuleName PSMCPClient.Examples.Teams {
+            Write-Error 'Session not found'
+        }
+
+        {
+            Search-SyntheticTeamsMessage -QueryString 'test'
+        } | Should -Throw '*Session not found*'
+
+        Remove-Module PSMCPClient.Examples.Teams -Force
+    }
 }
