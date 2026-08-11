@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/PSMCPClient.Abstractions/PSMCPClient.Abstractions.csproj" />
+    <Project Path="src/PSMCPClient.Core/PSMCPClient.Core.csproj" />
+    <Project Path="src/PSMCPClient.Loader/PSMCPClient.Loader.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PSMCPClient.Core.Tests/PSMCPClient.Core.Tests.csproj" />
+    <Project Path="tests/PSMCPClient.Loader.Tests/PSMCPClient.Loader.Tests.csproj" />
+    <Project Path="tests/PSMCPClient.TestServer/PSMCPClient.TestServer.csproj" />
+  </Folder>
+</Solution>

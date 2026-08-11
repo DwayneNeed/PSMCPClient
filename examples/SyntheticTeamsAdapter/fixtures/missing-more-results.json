@@ -1,0 +1,3 @@
+{
+  "rawResponse": "{\"value\":{\"hitsContainers\":[{\"hits\":[{\"resource\":{\"id\":\"message-1\",\"createdDateTime\":\"2026-08-01T10:00:00Z\",\"from\":{\"emailAddress\":{\"address\":\"sender@example.test\"}},\"channelIdentity\":{\"teamId\":\"team-a\",\"channelId\":\"channel-1\"},\"summary\":\"Malformed synthetic page\",\"webUrl\":\"https://example.test/messages/1\"}}]}]}}"
+}

@@ -1,0 +1,3 @@
+{
+  "rawResponse": "{\"value\":{\"hitsContainers\":[{\"moreResultsAvailable\":false,\"hits\":[{\"resource\":{\"id\":\"message-2\",\"createdDateTime\":\"2026-08-02T11:00:00Z\",\"from\":{\"emailAddress\":{\"address\":\"sender@example.test\"}},\"channelIdentity\":{\"teamId\":\"team-a\",\"channelId\":\"channel-1\"},\"summary\":\"Second synthetic message duplicate\",\"webUrl\":\"https://example.test/messages/2\"}},{\"resource\":{\"id\":\"message-3\",\"createdDateTime\":\"2026-08-03T12:00:00Z\",\"from\":{\"emailAddress\":{\"address\":\"sender@example.test\"}},\"channelIdentity\":{\"teamId\":\"team-a\",\"channelId\":\"channel-2\"},\"summary\":\"Third synthetic message\",\"webUrl\":\"https://example.test/messages/3\"}}]}]}}"
+}

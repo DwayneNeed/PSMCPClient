@@ -1,0 +1,145 @@
+{
+  "formatVersion": "1",
+  "module": {
+    "name": "PSMCPClient.Examples.Teams",
+    "guid": "75b53aed-35ec-42c6-b243-7b96c6c27fde",
+    "version": "0.1.0",
+    "description": "Synthetic Teams message adapter demonstrating nested JSON and offset pagination.",
+    "author": "PSMCPClient contributors",
+    "companyName": "Community",
+    "copyright": "Generated example for PSMCPClient.",
+    "minimumPSMCPClientVersion": "0.1.0",
+    "defaultServerName": "SyntheticTeams"
+  },
+  "catalog": {
+    "fingerprintAlgorithm": "psmcpclient-v1",
+    "catalogFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tools": [
+      {
+        "name": "SearchTeamMessagesQueryParameters",
+        "contractFingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "metadataFingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "Search-SyntheticTeamsMessage",
+      "toolName": "SearchTeamMessagesQueryParameters",
+      "synopsis": "Searches synthetic Teams messages.",
+      "description": "Calls the Teams-shaped MCP search tool, unwraps JSON nested in MCP text and rawResponse, follows offset pagination, suppresses duplicate message identifiers, and writes projected message objects.",
+      "parameters": [
+        {
+          "name": "QueryString",
+          "toolArgument": "queryString",
+          "type": "string",
+          "mandatory": true,
+          "description": "Supplies the server-defined Teams search query."
+        }
+      ],
+      "response": {
+        "unwrap": [
+          {
+            "operation": "selectContent",
+            "kind": "Text",
+            "index": 0
+          },
+          {
+            "operation": "parseJson"
+          },
+          {
+            "operation": "selectProperty",
+            "name": "rawResponse"
+          },
+          {
+            "operation": "parseJson"
+          }
+        ],
+        "itemsPath": "value.hitsContainers[*].hits[*].resource",
+        "pagination": {
+          "kind": "offset",
+          "offsetArgument": "from",
+          "pageSizeArgument": "size",
+          "defaultPageSize": 2,
+          "morePath": "value.hitsContainers[0].moreResultsAvailable",
+          "duplicateKeyPath": "id",
+          "defaultMaxPages": 10,
+          "defaultMaxItems": 100
+        },
+        "outputProperties": [
+          {
+            "name": "MessageId",
+            "path": "id",
+            "type": "string"
+          },
+          {
+            "name": "CreatedDateTime",
+            "path": "createdDateTime",
+            "type": "datetime"
+          },
+          {
+            "name": "Sender",
+            "path": "from.emailAddress.address",
+            "type": "string"
+          },
+          {
+            "name": "TeamId",
+            "path": "channelIdentity.teamId",
+            "type": "string"
+          },
+          {
+            "name": "ChannelId",
+            "path": "channelIdentity.channelId",
+            "type": "string"
+          },
+          {
+            "name": "Summary",
+            "path": "summary",
+            "type": "string"
+          },
+          {
+            "name": "WebUrl",
+            "path": "webUrl",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "streams all pages and removes duplicate messages",
+      "commandName": "Search-SyntheticTeamsMessage",
+      "arguments": {
+        "QueryString": "from:sender@example.test",
+        "PageSize": 2
+      },
+      "pages": [
+        {
+          "offset": 0,
+          "fixture": "fixtures/page-1.json"
+        },
+        {
+          "offset": 2,
+          "fixture": "fixtures/page-2.json"
+        }
+      ],
+      "expectedItemCount": 3
+    },
+    {
+      "name": "fails when the pagination marker is missing",
+      "commandName": "Search-SyntheticTeamsMessage",
+      "arguments": {
+        "QueryString": "from:sender@example.test",
+        "PageSize": 2
+      },
+      "pages": [
+        {
+          "offset": 0,
+          "fixture": "fixtures/missing-more-results.json"
+        }
+      ],
+      "expectedError": "*moreResultsAvailable*missing*"
+    }
+  ]
+}

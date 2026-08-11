@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DwayneNeed/PSMCPClient/schemas/mcp-adapter-spec-v1.schema.json",
+  "title": "PSMCPClient adapter specification v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "module",
+    "catalog",
+    "commands"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": "1"
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "guid",
+        "version",
+        "description",
+        "minimumPSMCPClientVersion",
+        "defaultServerName"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9.]*$"
+        },
+        "guid": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "copyright": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimumPSMCPClientVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "defaultServerName": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprintAlgorithm",
+        "catalogFingerprint",
+        "tools"
+      ],
+      "properties": {
+        "fingerprintAlgorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogFingerprint": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "contractFingerprint",
+              "metadataFingerprint"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contractFingerprint": {
+                "$ref": "#/$defs/fingerprint"
+              },
+              "metadataFingerprint": {
+                "$ref": "#/$defs/fingerprint"
+              }
+            }
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/command"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/testCase"
+      }
+    }
+  },
+  "$defs": {
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "propertyPath": {
+      "type": "string",
+      "pattern": "^[@$A-Za-z_][@$A-Za-z0-9_-]*(?:\\[(?:\\*|[0-9]+)\\])?(?:\\.[@$A-Za-z_][@$A-Za-z0-9_-]*(?:\\[(?:\\*|[0-9]+)\\])?)*$"
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "toolArgument",
+        "type",
+        "mandatory",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "toolArgument": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "string",
+            "int64",
+            "double",
+            "boolean",
+            "datetime",
+            "stringArray",
+            "object"
+          ]
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": true
+      }
+    },
+    "unwrapStep": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "kind",
+            "index"
+          ],
+          "properties": {
+            "operation": {
+              "const": "selectContent"
+            },
+            "kind": {
+              "enum": [
+                "Text"
+              ]
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "parseJson"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "name"
+          ],
+          "properties": {
+            "operation": {
+              "const": "selectProperty"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "outputProperty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "path": {
+          "$ref": "#/$defs/propertyPath"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "int64",
+            "double",
+            "boolean",
+            "datetime",
+            "object"
+          ]
+        }
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "offsetArgument",
+        "pageSizeArgument",
+        "defaultPageSize",
+        "morePath",
+        "defaultMaxPages",
+        "defaultMaxItems"
+      ],
+      "properties": {
+        "kind": {
+          "const": "offset"
+        },
+        "offsetArgument": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pageSizeArgument": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultPageSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "morePath": {
+          "$ref": "#/$defs/propertyPath"
+        },
+        "duplicateKeyPath": {
+          "$ref": "#/$defs/propertyPath"
+        },
+        "defaultMaxPages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "defaultMaxItems": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unwrap",
+        "itemsPath",
+        "pagination"
+      ],
+      "properties": {
+        "unwrap": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/unwrapStep"
+          }
+        },
+        "itemsPath": {
+          "$ref": "#/$defs/propertyPath"
+        },
+        "pagination": {
+          "$ref": "#/$defs/pagination"
+        },
+        "outputProperties": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/outputProperty"
+          }
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "toolName",
+        "synopsis",
+        "description",
+        "parameters",
+        "response"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*-[A-Z][A-Za-z0-9]*$"
+        },
+        "toolName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "synopsis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "response": {
+          "$ref": "#/$defs/response"
+        }
+      }
+    },
+    "testCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "commandName",
+        "arguments",
+        "pages"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "expectedItemCount"
+          ]
+        },
+        {
+          "required": [
+            "expectedError"
+          ]
+        }
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commandName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "offset",
+              "fixture"
+            ],
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fixture": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "expectedItemCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expectedError": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
